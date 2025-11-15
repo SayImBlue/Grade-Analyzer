@@ -2,7 +2,7 @@
 #include <iostream>
 #include <vector>
 #include <limits>
-#include "Pair.h"  // Make sure you have your Pair template here
+#include <optional>
 
 using namespace std;
 
@@ -21,7 +21,7 @@ void menu() {
 
 // Bonus: returns a pair of <lowest grade student, highest grade student>
 Pair<Student, Student> getExtremeStudents(const vector<Student> &stds) {
-    if(stds.empty()) return Pair<Student, Student>({}, {});
+    if(stds.empty()) return Pair<Student, Student>(Student("", 0.0), Student("", 0.0));
     auto minIt = min_element(stds.begin(), stds.end(), [](const Student &a, const Student &b){ return a.getGrade() < b.getGrade(); });
     auto maxIt = max_element(stds.begin(), stds.end(), [](const Student &a, const Student &b){ return a.getGrade() < b.getGrade(); });
     return Pair<Student, Student>(*minIt, *maxIt);
