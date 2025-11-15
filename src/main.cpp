@@ -2,7 +2,8 @@
 #include <iostream>
 #include <vector>
 #include <limits>
-#include <optional>
+#include "Pair.h"  // Make sure you have your Pair template here
+
 using namespace std;
 
 void menu() {
@@ -13,89 +14,88 @@ void menu() {
          << "4. Sort by grade (high->low)\n"
          << "5. Search exact name\n"
          << "6. Search partial name\n"
-         << "7. Show statistics\n"
+         << "7. Show statistics (average, highest & lowest)\n"
          << "8. Exit\n"
          << "Choice: ";
 }
 
-double getValidatedGrade() {
-    double grade;
-    while (true) {
-        cout << "Grade (0-100): ";
-        if (cin >> grade && grade >= 0.0 && grade <= 100.0) break;
-        cout << "Invalid grade. Enter a number between 0 and 100.\n";
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    }
-    cin.ignore(numeric_limits<streamsize>::max(), '\n'); // clear newline
-    return grade;
+// Bonus: returns a pair of <lowest grade student, highest grade student>
+Pair<Student, Student> getExtremeStudents(const vector<Student> &stds) {
+    if(stds.empty()) return Pair<Student, Student>({}, {});
+    auto minIt = min_element(stds.begin(), stds.end(), [](const Student &a, const Student &b){ return a.getGrade() < b.getGrade(); });
+    auto maxIt = max_element(stds.begin(), stds.end(), [](const Student &a, const Student &b){ return a.getGrade() < b.getGrade(); });
+    return Pair<Student, Student>(*minIt, *maxIt);
 }
 
 int main() {
     vector<Student> students;
     int choice;
 
-    while (true) {
+    while(true) {
         menu();
-        if (!(cin >> choice)) {
+        if(!(cin >> choice)) {
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             continue;
         }
-        cin.ignore(numeric_limits<streamsize>::max(), '\n'); // remove leftover newline
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-        switch (choice) {
+        switch(choice) {
             case 1: {
                 string name;
+                double grade;
                 cout << "Name: ";
                 getline(cin, name);
-                double grade = getValidatedGrade();
+                cout << "Grade: ";
+                cin >> grade;
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
                 students.emplace_back(name, grade);
-                cout << "Student added.\n";
+                cout << "Added.\n";
                 break;
             }
             case 2: {
-                if (students.empty()) {
-                    cout << "No students available.\n";
-                    break;
-                }
-                cout << "--- Students List ---\n";
-                for (const auto &s : students) s.display();
+                if(students.empty()) { cout << "No students.\n"; break; }
+                for(auto &s : students) s.display();
                 break;
             }
-            case 3:
+            case 3: {
                 sortByName(students);
-                cout << "Sorted by name (A->Z).\n";
+                cout << "Sorted by name.\n";
                 break;
-            case 4:
+            }
+            case 4: {
                 sortByGrade(students);
-                cout << "Sorted by grade (high->low).\n";
+                cout << "Sorted by grade.\n";
                 break;
+            }
             case 5: {
                 auto result = searchByExactName(students);
-                if (result) result->display();
+                if(result) result->display();
                 break;
             }
-            case 6:
+            case 6: {
                 searchByPartialName(students);
                 break;
+            }
             case 7: {
-                if (students.empty()) {
-                    cout << "No students to calculate statistics.\n";
-                    break;
-                }
-                cout << "--- Statistics ---\n";
-                cout << "Average grade: " << averageGrade(students) << "\n";
-                cout << "Highest grade: "; highestGrade(students).display();
-                cout << "Lowest grade: "; lowestGrade(students).display();
-                cout << "Success rate: " << successRate(students) << "%\n";
+                double avg = averageGrade(students);
+                cout << "Average grade: " << avg << "\n";
+
+                auto extremes = getExtremeStudents(students);
+                cout << "\nLowest grade student:\n";
+                extremes.getFirst().display();
+                cout << "\nHighest grade student:\n";
+                extremes.getSecond().display();
+
+                int rate = successRate(students);
+                cout << "Success rate: " << rate << "%\n";
                 break;
             }
             case 8:
-                cout << "Exiting... Bye!\n";
+                cout << "Bye.\n";
                 return 0;
             default:
-                cout << "Invalid choice. Try again.\n";
+                cout << "Invalid choice.\n";
         }
     }
 }
